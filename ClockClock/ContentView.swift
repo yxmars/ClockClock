@@ -71,13 +71,8 @@ struct ContentView: View {
         }
     }
 
-    // Pick a quote based on current half-hour slot so it's deterministic
     private func initialQuoteIndex() -> Int {
-        let cal = Calendar.current
-        let h   = cal.component(.hour,   from: Date())
-        let m   = cal.component(.minute, from: Date())
-        let slot = h * 2 + (m >= 30 ? 1 : 0)
-        return slot % quotes.count
+        Int.random(in: 0..<quotes.count)
     }
 
     private func checkQuoteUpdate(for date: Date) {
