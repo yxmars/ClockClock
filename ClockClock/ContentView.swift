@@ -44,11 +44,22 @@ struct ContentView: View {
                 QuoteView(quote: quotes[currentQuoteIndex])
                     .opacity(quoteOpacity)
                     .padding(.horizontal, 28)
+                    .gesture(
+                        DragGesture(minimumDistance: 40)
+                            .onEnded { value in
+                                guard abs(value.translation.width) > abs(value.translation.height) else { return }
+                                let next = value.translation.width < 0
+                                    ? (currentQuoteIndex + 1) % quotes.count
+                                    : (currentQuoteIndex - 1 + quotes.count) % quotes.count
+                                withAnimation(.easeOut(duration: 0.25)) { quoteOpacity = 0 }
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
+                                    currentQuoteIndex = next
+                                    withAnimation(.easeIn(duration: 0.3)) { quoteOpacity = 1 }
+                                }
+                            }
+                    )
 
-                Spacer(minLength: 16)
-
-                PageDotView()
-                    .padding(.bottom, 20)
+                Spacer(minLength: 20)
             }
         }
         .onReceive(timer) { newTime in
@@ -339,23 +350,6 @@ struct QuoteView: View {
             RoundedRectangle(cornerRadius: 16)
                 .stroke(Color.white.opacity(0.07), lineWidth: 1)
         )
-    }
-}
-
-// MARK: - PageDotView
-struct PageDotView: View {
-    var body: some View {
-        HStack(spacing: 6) {
-            Circle()
-                .fill(accentBlue)
-                .frame(width: 7, height: 7)
-            Circle()
-                .fill(Color.white.opacity(0.25))
-                .frame(width: 6, height: 6)
-            Circle()
-                .fill(Color.white.opacity(0.25))
-                .frame(width: 6, height: 6)
-        }
     }
 }
 
